@@ -1,28 +1,182 @@
-# Vistara AI
-Arooj Khan · Computer vision lab
+<div align="center">
 
-Open dist/index.html in Chrome or Edge after extracting the ZIP. No server, API key or Python installation is needed for inference.
+# ◈ VISTARA AI
 
-1. Start on the sneaker. Drag to rotate its pixel relief and switch to 2D to see the input.
-2. Select Compare under Prediction, then Samples and choose another item. Alternatively drop two examples of the same kind into a fresh lab. Use Fashion for clothing and Digits for numbers.
-3. Draw digit switches to the handwriting model after classification. Try a large 7.
-4. Save report downloads a standalone HTML report. Open it and use Print to save a PDF. Models exports metrics as JSON.
-5. History retains up to 30 resized inputs per model in local browser storage where supported. Clear history removes that list. Reload to reset the temporary comparison and current image.
+### COMPUTER VISION LABORATORY
 
-## Scope
-Inputs are 28 × 28 grayscale. Uploads are cropped by corner contrast and resized, so even a gallery image uploaded again can give different scores. Use one high-contrast silhouette on a plain background. The networks always pick from their own ten classes. Softmax scores are uncalibrated. Similarity uses cosine on 64 hidden activations across 80 labeled test examples per model. Labels in the gallery are ground truth. This small gallery is a demonstration, not a retrieval benchmark.
+*An interactive exploration of machine perception.*
 
-## Training and checks
-Use Python 3.11 in a new virtual environment. From the project root run
+![PyTorch](https://img.shields.io/badge/PyTorch-0D1117?style=for-the-badge&logo=pytorch&logoColor=55EFC4)
+![Python](https://img.shields.io/badge/Python-0D1117?style=for-the-badge&logo=python&logoColor=55EFC4)
+![MLflow](https://img.shields.io/badge/MLflow-0D1117?style=for-the-badge&logo=mlflow&logoColor=55EFC4)
 
-    python -m pip install -r requirements.txt
-    python train.py
-    node test.cjs
-    mlflow ui --backend-store-uri ./mlruns
+![MNIST](https://img.shields.io/badge/MNIST-98.23%25-55EFC4?style=for-the-badge)
+![Fashion](https://img.shields.io/badge/Fashion_MNIST-88.54%25-55EFC4?style=for-the-badge)
 
-Training downloads the datasets and replaces the v1 exports. Keep a copy or commit changes before retraining. Run python train.py fashion or python train.py digits to train one model. Each run tracks parameters, metrics and artifacts in a new local MLflow run. The original run IDs, weight hashes, validation curves, scores and confusion matrices are bundled in dist. The original machine-specific MLflow store is excluded. Checkpoints are PyTorch state dictionaries in models. Node 22 can run the parity tests without Python. CI checks the export hashes, confusion totals and logits against 160 PyTorch outputs.
+</div>
 
-Each model uses two stride-2 convolutions, ReLU, a 64-unit embedding and ten logits. AdamW, six epochs, 55,000 training and 5,000 validation examples per dataset. Final test accuracy on 10,000 separate examples each was 88.54% for Fashion-MNIST and 98.23% for MNIST. Results on phone photos and drawings can vary.
+![Vision Laboratory](vistara.jpg)
 
-## Credits
-Fashion-MNIST by Han Xiao, Kashif Rasul and Roland Vollgraf, Zalando Research. MNIST by Yann LeCun, Corinna Cortes and Christopher J.C. Burges. Data mirrors and checksums are in datasets.py. Gallery and examples are drawn from these datasets. See dist for Fashion-MNIST, Lucide and DM Sans license notices.
+## What does a neural network see?
+
+Vistara brings two trained convolutional neural networks into an
+interactive browser environment.
+
+Draw a number, upload a fashion image, explore its pixel structure
+and inspect how the model interprets the input.
+
+All inference runs locally in the browser.
+
+---
+
+## Experiment 01 — Handwritten digit recognition
+
+| Property | Configuration |
+|---|---|
+| Dataset | MNIST |
+| Input | 28 × 28 grayscale |
+| Classes | 10 |
+| Test samples | 10,000 |
+| Test accuracy | **98.23%** |
+
+Draw any digit from 0 to 9 and inspect the predicted class,
+confidence distribution and visually similar examples.
+
+## Experiment 02 — Fashion classification
+
+| Property | Configuration |
+|---|---|
+| Dataset | Fashion-MNIST |
+| Input | 28 × 28 grayscale |
+| Classes | 10 |
+| Test samples | 10,000 |
+| Test accuracy | **88.54%** |
+
+The classifier recognizes ten fashion categories, including
+sneakers, dresses, shirts, bags and ankle boots.
+
+## Neural architecture
+
+```mermaid
+flowchart TD
+    A[28 x 28 Input] --> B[Convolution + ReLU]
+    B --> C[Convolution + ReLU]
+    C --> D[64-Dimensional Embedding]
+    D --> E[10 Output Logits]
+    E --> F[Softmax Scores]
+    D --> G[Cosine Similarity]
+    G --> H[Nearest Examples]
+
+    style D fill:#55EFC4,color:#111
+    style F fill:#55EFC4,color:#111
+    style H fill:#55EFC4,color:#111
+```
+
+## Training configuration
+
+| Parameter | Value |
+|---|---|
+| Framework | PyTorch |
+| Optimizer | AdamW |
+| Epochs | 6 |
+| Training samples | 55,000 per dataset |
+| Validation samples | 5,000 per dataset |
+| Embedding size | 64 |
+| Experiment tracking | MLflow |
+
+## Explore the laboratory
+
+### ◇ Vision Lab
+
+Upload an image or draw a handwritten digit.
+Rotate its pixel representation and switch between 2D and 3D.
+
+### ◇ Compare
+
+Place two inputs side by side and investigate differences
+between their predicted classes and confidence scores.
+
+### ◇ Similarity Search
+
+Explore neighboring examples using cosine similarity between
+learned feature representations.
+
+### ◇ History
+
+Revisit previous classifications stored in the current browser.
+
+### ◇ Models
+
+Explore model performance, training information and exportable
+evaluation metrics.
+
+---
+
+## Reproduce the experiments
+
+### Browser inference
+
+Open `dist/index.html` in Chrome or Edge.
+
+### Train the models
+
+Use Python 3.11 in a dedicated virtual environment.
+
+```bash
+python -m pip install -r requirements.txt
+python train.py
+```
+
+Train an individual model.
+
+```bash
+python train.py fashion
+python train.py digits
+```
+
+### Explore experiment tracking
+
+```bash
+mlflow ui --backend-store-uri ./mlruns
+```
+
+### Verify inference consistency
+
+```bash
+node test.cjs
+```
+
+The parity tests compare JavaScript inference against reference
+PyTorch outputs across 160 examples.
+
+## Model limitations
+
+The models operate on predefined classes and low-resolution
+grayscale images. Real-world photographs may produce lower
+accuracy than benchmark images.
+
+Softmax confidence scores are uncalibrated.
+
+## Research resources
+
+- [Training pipeline](train.py)
+- [Dataset preparation](datasets.py)
+- [Model checkpoints](models/)
+- [Inference validation](test.cjs)
+
+## Dataset credits
+
+Fashion-MNIST — Zalando Research  
+MNIST — Yann LeCun, Corinna Cortes and Christopher J.C. Burges
+
+---
+
+<div align="center">
+
+### Built with curiosity by Arooj Khan
+
+Computer Vision • Deep Learning • Applied AI
+
+[GitHub](https://github.com/aroojkhan22) / [Portfolio](https://arooj-portfolio-ivory.vercel.app/)
+
+</div>
