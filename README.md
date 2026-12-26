@@ -2,6 +2,8 @@
 
 # ◈ VISTARA AI
 
+[![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-53E2C0?style=for-the-badge)](https://vistara-ai-nine.vercel.app/)
+
 ### COMPUTER VISION LABORATORY
 
 *An interactive exploration of machine perception.*
